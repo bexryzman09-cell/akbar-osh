@@ -1,0 +1,12 @@
+
+@import "tailwindcss";
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
+
+[data-sonner-toast][data-type="error"] { border-color: #d10d20 !important; }
+[data-sonner-toast][data-type="error"] [data-icon] { color: #ff5a68; }
+[data-sonner-toast][data-type="success"] { border-color: #d4a548 !important; }
+[data-sonner-toast][data-type="success"] [data-icon] { color: #d4a548; }

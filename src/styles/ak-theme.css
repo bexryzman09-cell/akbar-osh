@@ -1,0 +1,106 @@
+/* ============================================================
+   ak-theme.css — общая тема (светлая/тёмная) для login, register,
+   forgot и админки + переключатели ThemeLang.
+   Подключается автоматически из hooks/useTheme.js
+   ============================================================ */
+
+/* ---------- переключатели ---------- */
+.ak-tl { display: inline-flex; align-items: center; gap: 8px; }
+.ak-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 12px; border: 1px solid rgba(140,125,100,.35); background: rgba(140,125,100,.12); }
+.ak-seg button { border: 0; background: none; color: inherit; font: inherit; font-size: 12px; font-weight: 700; padding: 6px 11px; border-radius: 9px; cursor: pointer; opacity: .7; transition: background .25s, opacity .25s, transform .2s; }
+.ak-seg button:hover { opacity: 1; }
+.ak-seg button.is-on { background: #d4a548; color: #1a1305; opacity: 1; }
+.ak-iconbtn { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; border: 1px solid rgba(140,125,100,.35); background: rgba(140,125,100,.12); color: inherit; cursor: pointer; transition: transform .3s cubic-bezier(.2,1.3,.3,1), background .25s; }
+.ak-iconbtn:hover { transform: rotate(18deg) scale(1.08); background: rgba(212,165,72,.25); }
+
+/* ---------- страницы входа ---------- */
+.ak-auth {
+  --au-bg: #0a0809; --au-card: #171213; --au-text: #fbf3e4; --au-muted: #b9afa0;
+  --au-line: rgba(255,255,255,.12); --au-input: #0f0b0c;
+  position: relative; min-height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--au-bg); color: var(--au-text);
+}
+html[data-theme="light"] .ak-auth {
+  --au-bg: #faf5e9; --au-card: #fffdf8; --au-text: #1d1610; --au-muted: #6f6354;
+  --au-line: rgba(60,40,10,.16); --au-input: #fff;
+}
+.ak-auth__blobs i { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .35; animation: authFloat 12s ease-in-out infinite; pointer-events: none; }
+.ak-auth__blobs i:nth-child(1) { width: 340px; height: 340px; left: -80px; top: -60px; background: #d10d20; }
+.ak-auth__blobs i:nth-child(2) { width: 300px; height: 300px; right: -60px; top: 30%; background: #d4a548; animation-delay: -4s; }
+.ak-auth__blobs i:nth-child(3) { width: 260px; height: 260px; left: 30%; bottom: -90px; background: #7a0d18; animation-delay: -8s; }
+html[data-theme="light"] .ak-auth__blobs i { opacity: .22; }
+@keyframes authFloat { 0%,100% { transform: translate(0,0); } 50% { transform: translate(30px,-26px); } }
+@keyframes authIn { from { opacity: 0; transform: translateY(24px) scale(.97); } to { opacity: 1; transform: none; } }
+
+.ak-auth__bar { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; }
+.ak-auth__back { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--au-muted); text-decoration: none; transition: color .2s, transform .2s; }
+.ak-auth__back:hover { color: var(--au-text); transform: translateX(-3px); }
+.ak-auth__main { position: relative; z-index: 2; flex: 1; display: grid; place-items: center; padding: 16px; }
+.ak-auth__card {
+  width: 100%; max-width: 430px; padding: 30px 28px; border-radius: 24px;
+  background: var(--au-card); border: 1px solid var(--au-line);
+  box-shadow: 0 30px 70px rgba(0,0,0,.35); animation: authIn .6s cubic-bezier(.2,.8,.2,1) both;
+}
+html[data-theme="light"] .ak-auth__card { box-shadow: 0 30px 70px rgba(120,80,20,.18); }
+.ak-auth__logo { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.ak-auth__logo span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #d10d20; color: #fff; font: 700 22px "PT Serif", serif; }
+.ak-auth__logo b { display: block; font: 700 17px "PT Serif", serif; letter-spacing: .02em; }
+.ak-auth__logo small { font-size: 9px; font-weight: 700; letter-spacing: .28em; color: #d4a548; }
+.ak-auth__card h1 { font: 700 26px "PT Serif", serif; margin: 0 0 4px; }
+.ak-auth__sub { margin: 0 0 20px; font-size: 13px; color: var(--au-muted); }
+
+.ak-ain { display: flex; align-items: center; gap: 10px; padding: 0 14px; height: 50px; border-radius: 14px; background: var(--au-input); border: 1px solid var(--au-line); transition: border-color .25s, box-shadow .25s; }
+.ak-ain:focus-within { border-color: #d4a548; box-shadow: 0 0 0 3px rgba(212,165,72,.22); }
+.ak-ain.has-err { border-color: #e5484d; }
+.ak-ain input { flex: 1; min-width: 0; height: 100%; background: none; border: 0; outline: none; color: var(--au-text); font: inherit; font-size: 14px; }
+.ak-ain input::placeholder { color: var(--au-muted); opacity: .7; }
+.ak-ain__ic { color: var(--au-muted); flex: 0 0 auto; }
+.ak-ain__eye { border: 0; background: none; color: var(--au-muted); cursor: pointer; display: grid; place-items: center; }
+.ak-ain__eye:hover { color: var(--au-text); }
+.ak-ain__err { margin: 5px 4px 0; font-size: 12px; color: #e5484d; animation: authIn .3s both; }
+
+/* ---------- светлая тема для админки и форм на Tailwind-классах ---------- */
+html[data-theme="light"] [class~="bg-[#0a0809]"] { background-color: #faf5e9 !important; }
+html[data-theme="light"] [class~="bg-[#171213]"] { background-color: #fffdf8 !important; box-shadow: 0 6px 24px rgba(120,80,20,.08); }
+html[data-theme="light"] [class~="bg-[#120e0f]"] { background-color: #fff6e4 !important; }
+html[data-theme="light"] [class~="text-[#fbf3e4]"] { color: #1d1610 !important; }
+html[data-theme="light"] [class~="text-[#b9afa0]"] { color: #6f6354 !important; }
+html[data-theme="light"] [class~="text-[#d4a548]"] { color: #a87a14 !important; }
+html[data-theme="light"] [class~="text-[#e6c27a]"] { color: #8a6212 !important; }
+html[data-theme="light"] [class~="text-[#ff5a68]"] { color: #c4182a !important; }
+html[data-theme="light"] [class~="border-white/10"], html[data-theme="light"] [class~="border-white/15"] { border-color: rgba(60,40,10,.16) !important; }
+html[data-theme="light"] [class~="border-white/5"] { border-color: rgba(60,40,10,.08) !important; }
+html[data-theme="light"] [class~="bg-white/5"] { background-color: rgba(60,40,10,.05) !important; }
+html[data-theme="light"] [class~="bg-white/10"] { background-color: rgba(60,40,10,.08) !important; }
+html[data-theme="light"] [class~="hover:bg-white/5"]:hover { background-color: rgba(60,40,10,.07) !important; }
+html[data-theme="light"] [class~="hover:text-white"]:hover { color: #1d1610 !important; }
+html[data-theme="light"] [class~="text-amber-300"] { color: #9a6a00 !important; }
+html[data-theme="light"] [class~="text-sky-300"] { color: #0b6aa3 !important; }
+html[data-theme="light"] [class~="text-emerald-300"] { color: #12713f !important; }
+html[data-theme="light"] [class~="text-red-300"], html[data-theme="light"] [class~="text-red-400"] { color: #c4182a !important; }
+html[data-theme="light"] svg text[fill="#fbf3e4"] { fill: #1d1610; }
+html[data-theme="light"] svg text[fill="#b9afa0"] { fill: #6f6354; }
+/* активный пункт меню админки остаётся красным с белым текстом */
+html[data-theme="light"] a[class~="bg-[#d10d20]"], html[data-theme="light"] a[class~="bg-[#d10d20]"] * { color: #fff !important; }
+html[data-theme="light"] .ak-auth input[type="checkbox"] { color-scheme: light; }
+
+body, .ak-auth, [class~="bg-[#0a0809]"] { transition: background-color .35s, color .35s; }
+
+/* ---------- автозаполнение браузера (Chrome/Edge/Safari) ---------- */
+.ak-ain input:-webkit-autofill,
+.ak-ain input:-webkit-autofill:hover,
+.ak-ain input:-webkit-autofill:focus,
+.ak-ain input:-webkit-autofill:active {
+  -webkit-text-fill-color: var(--au-text);
+  caret-color: var(--au-text);
+  -webkit-box-shadow: 0 0 0 1000px var(--au-input) inset !important;
+  box-shadow: 0 0 0 1000px var(--au-input) inset !important;
+  border-radius: 14px;
+  transition: background-color 99999s ease-out;
+}
+.ak-ain input:autofill { background: transparent; -webkit-text-fill-color: var(--au-text); }
+
+/* фон страницы под всем (убирает белые полоски по краям) */
+html[data-theme="dark"] { background: #0a0809; }
+html[data-theme="light"] { background: #faf5e9; }
+.ak-auth { margin: 0; width: 100%; }
