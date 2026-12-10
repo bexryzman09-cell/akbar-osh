@@ -56,11 +56,13 @@ const h = (fn) => (req, res) =>
   });
 const digits = (s) => String(s || "").replace(/\D/g, "");
 const normEmail = (s) => String(s || "").trim().toLowerCase();
+const normUser = (s) => String(s || "").trim().toLowerCase();
+const okUser = (s) => /^[a-z0-9_.]{3,20}$/.test(s);
 const okPhone = (p) => p.length === 12 && p.startsWith("998");
 const roleOf = (email) =>
   ADMIN_EMAIL && email === ADMIN_EMAIL.trim().toLowerCase() ? "admin" : "user";
 const pub = (u) => ({
-  id: u.id, name: u.name, email: u.email, phone: u.phone, role: u.role,
+  id: u.id, name: u.name, username: u.username || "", email: u.email, phone: u.phone, role: u.role,
   addresses: u.addresses || [],
   prefs: u.prefs || { orders: true, promo: true, news: true },
 });
@@ -180,25 +182,29 @@ app.get("/api/config", (_req, res) =>
 /* ----- регистрация ----- */
 app.post("/api/auth/register", h(async (req, res) => {
   const name = String(req.body.name || "").trim();
+  const username = normUser(req.body.username);
   const email = normEmail(req.body.email);
   const phone = digits(req.body.phone);
   const password = String(req.body.password || "");
   if (name.length < 3) throw err(400, "Введите имя и фамилию");
+  if (!okUser(username)) throw err(400, "Логин: 3–20 символов, латиница, цифры, _ или .");
   if (!/^\S+@\S+\.\S+$/.test(email)) throw err(400, "Введите корректный email");
   if (!okPhone(phone)) throw err(400, "Введите номер телефона полностью");
   if (password.length < 6) throw err(400, "Пароль минимум 6 символов");
+  if (db.users.some((u) => u.username === username)) throw err(409, "Этот логин уже занят");
   if (db.users.some((u) => u.email === email)) throw err(409, "Этот email уже зарегистрирован");
   if (db.users.some((u) => u.phone === phone)) throw err(409, "Этот номер уже зарегистрирован");
-  await issue(`reg:${email}`, email, { name, phone, email, hash: await bcrypt.hash(password, 10) });
+  await issue(`reg:${email}`, email, { name, username, phone, email, hash: await bcrypt.hash(password, 10) });
   res.json({ ok: true });
 }));
 
 app.post("/api/auth/register/verify", h(async (req, res) => {
   const email = normEmail(req.body.email);
   const d = check(`reg:${email}`, req.body.code);
-  if (db.users.some((u) => u.email === d.email || u.phone === d.phone)) throw err(409, "Аккаунт уже существует");
+  if (db.users.some((u) => u.email === d.email || u.phone === d.phone || (d.username && u.username === d.username)))
+    throw err(409, "Аккаунт уже существует");
   const user = {
-    id: uid(), name: d.name, phone: d.phone, email: d.email, hash: d.hash, role: roleOf(d.email),
+    id: uid(), name: d.name, username: d.username, phone: d.phone, email: d.email, hash: d.hash, role: roleOf(d.email),
     addresses: [], prefs: { orders: true, promo: true, news: true }, createdAt: new Date().toISOString(),
   };
   db.users.push(user); save();
@@ -210,9 +216,11 @@ app.post("/api/auth/register/verify", h(async (req, res) => {
 /* ----- вход: пароль, затем код на почту ----- */
 app.post("/api/auth/login", h(async (req, res) => {
   const login = String(req.body.login || "").trim();
+  // можно войти по email, по логину (username) или по номеру телефона; код придёт на email аккаунта
   const user = login.includes("@")
     ? db.users.find((u) => u.email === normEmail(login))
-    : db.users.find((u) => u.phone === digits(login));
+    : db.users.find((u) => u.username && u.username === normUser(login)) ||
+      (digits(login).length >= 9 ? db.users.find((u) => u.phone === digits(login)) : null);
   if (!user || !(await bcrypt.compare(String(req.body.password || ""), user.hash)))
     throw err(401, "Неверный логин или пароль");
   if (user.blocked) throw err(403, "Аккаунт заблокирован");
